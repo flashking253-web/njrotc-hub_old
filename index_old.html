@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NJROTC Community Service Hub</title>
+    <style>
+        :root { --accent: #FF6600; --bg: #0d1117; --card: #161b22; --border: #30363d; --green: #238636; }
+        body { font-family: -apple-system, sans-serif; background: var(--bg); color: white; margin: 0; padding: 20px; text-align: center; }
+        .nav { margin-bottom: 30px; display: flex; justify-content: center; gap: 10px; }
+        .nav-btn { padding: 12px 20px; border: 1px solid var(--border); background: var(--card); color: #8b949e; cursor: pointer; border-radius: 6px; font-weight: bold; }
+        .nav-btn.active { border-color: var(--accent); color: var(--accent); }
+        .page { display: none; max-width: 600px; margin: 0 auto; }
+        .page.active { display: block; }
+        .card { background: var(--card); padding: 30px; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+        input, select, button { width: 100%; padding: 12px; margin: 10px 0; border-radius: 8px; border: 1px solid var(--border); background: #0d1117; color: white; box-sizing: border-box; }
+        button.submit-btn { background: var(--green); border: none; font-weight: bold; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: var(--card); }
+        th, td { padding: 12px; border: 1px solid var(--border); text-align: left; }
+        .count-box { font-size: 3rem; color: var(--accent); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h2 style="letter-spacing: 1px;">NJROTC OPERATIONS</h2>
+
+    <div class="nav">
+        <button id="btn-checkin" class="nav-btn active" onclick="showPage('checkin')">CADET CHECK-IN</button>
+        <button id="btn-dash" class="nav-btn" onclick="showPage('dash')">CHIEF DASHBOARD</button>
+    </div>
+
+    <div id="checkin" class="page active">
+        <div class="card">
+            <h3>Authorize Entry</h3>
+            <form id="mainForm">
+                <input type="text" id="cName" placeholder="Full Name (Last, First)" required>
+                <select id="cPlat" required>
+                    <option value="">Select Platoon...</option>
+                    <option value="NS1-8th">NS1-8th</option>
+                    <option value="NS2">NS2</option>
+                    <option value="NS3">NS3</option>
+                    <option value="NS4">NS4</option>
+                </select>
+                <button type="submit" class="submit-btn">SUBMIT CHECK-IN</button>
+            </form>
+            <p id="feedback" style="color: var(--green); font-weight: bold;"></p>
+        </div>
+    </div>
+
+    <div id="dash" class="page">
+        <div class="card">
+            <p style="margin:0; font-size: 0.8rem; color: #8b949e;">TOTAL CADETS PRESENT</p>
+            <div id="totalCount" class="count-box">0</div>
+        </div>
+        <table>
+            <thead>
+                <tr><th>Time</th><th>Cadet</th><th>Unit</th></tr>
+            </thead>
+            <tbody id="logBody"></tbody>
+        </table>
+    </div>
+
+    <script>
+        var masterList = [];
+
+        function showPage(id) {
+            if (id === 'dash') {
+                var code = prompt("SECURITY CHALLENGE: Enter Chief Code");
+                if (code !== "0518") {
+                    alert("ACCESS DENIED");
+                    return;
+                }
+            }
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(id === 'checkin') document.getElementById('btn-checkin').classList.add('active');
+            else document.getElementById('btn-dash').classList.add('active');
+        }
+
+        document.getElementById('mainForm').onsubmit = function(e) {
+            e.preventDefault();
+            var cadet = {
+                name: document.getElementById('cName').value,
+                plat: document.getElementById('cPlat').value,
+                time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+            };
+            masterList.unshift(cadet);
+            
+            // Update UI
+            document.getElementById('totalCount').innerText = masterList.length;
+            var rows = "";
+            for (var i = 0; i < masterList.length; i++) {
+                rows += "<tr><td>" + masterList[i].time + "</td><td>" + masterList[i].name + "</td><td>" + masterList[i].plat + "</td></tr>";
+            }
+            document.getElementById('logBody').innerHTML = rows;
+
+            document.getElementById('feedback').innerText = "✓ " + cadet.name + " Verified";
+            this.reset();
+            setTimeout(function() { document.getElementById('feedback').innerText = ""; }, 3000);
+        };
+    </script>
+</body>
+</html>
